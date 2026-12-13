@@ -5,14 +5,24 @@ $token = getenv("BOT_TOKEN") ?: ($env["BOT_TOKEN"] ?? "");
 $admin_id = getenv("ADMIN_ID") ?: ($env["ADMIN_ID"] ?? "");
 $api = "https://api.telegram.org/bot$token/";
 
-$update = json_decode(file_get_contents("php://input"), true);
-$message = $update["message"] ?? null;
-$callback = $update["callback_query"] ?? null;
-$chat_id = $message["chat"]["id"] ?? null;
-$text = $message["text"] ?? null;
-$user_id = $message["from"]["id"] ?? null;
-$user_name = $message["from"]["first_name"] ?? "User";
+$last_update_id = 0;
 
+echo "Bot started and polling...\n";
+
+while (true) {
+    $updates = file_get_contents($api . "getUpdates?offset=" . ($last_update_id + 1) . "&timeout=30");
+    $data = json_decode($updates, true);
+
+    if ($data && isset($data["result"])) {
+        foreach ($data["result"] as $update) {
+            $last_update_id = $update["update_id"];
+            
+            $message = $update["message"] ?? null;
+            $callback = $update["callback_query"] ?? null;
+            $chat_id = $message["chat"]["id"] ?? ($callback["message"]["chat"]["id"] ?? null);
+            $text = $message["text"] ?? null;
+            $user_id = $message["from"]["id"] ?? ($callback["from"]["id"] ?? null);
+            $user_name = $message["from"]["first_name"] ?? ($callback["from"]["first_name"] ?? "User");
 
 // ---- Functions ----
 function sendMessage($chat_id, $text, $buttons = null) {
@@ -97,7 +107,7 @@ if ($callback) {
 }
 
 // ---- Admin Commands ----
-if ($user_id == $admin_id) {
+if ($user_id == $admin_id && $text) {
     if (strpos($text,"/broadcast")===0) {
         $msg = trim(str_replace("/broadcast","",$text));
         if ($msg!="") {
@@ -138,4 +148,8 @@ if (isset($update["chat_join_request"])) {
 
     sendMessage($user_id, $dm, $buttons);
 }
+        } // end foreach
+    } // end if data
+    sleep(1);
+} // end while
 ?>
