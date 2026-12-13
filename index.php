@@ -9,6 +9,9 @@ $last_update_id = 0;
 
 echo "Bot started and polling...\n";
 
+// Delete any existing webhook to allow polling
+file_get_contents($api . "deleteWebhook");
+
 while (true) {
     $updates = file_get_contents($api . "getUpdates?offset=" . ($last_update_id + 1) . "&timeout=30");
     $data = json_decode($updates, true);
