@@ -43,7 +43,11 @@ except ValueError:
     exit(1)
 
 # Initialize Client
-app = Client("my_account", api_id=api_id, api_hash=api_hash, parse_mode="html")
+session_string = os.environ.get("SESSION_STRING")
+if session_string:
+    app = Client("my_account", api_id=api_id, api_hash=api_hash, session_string=session_string, parse_mode="html")
+else:
+    app = Client("my_account", api_id=api_id, api_hash=api_hash, parse_mode="html")
 
 async def is_member(user_id):
     conn = sqlite3.connect(DB_NAME)
