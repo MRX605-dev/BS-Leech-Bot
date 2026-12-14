@@ -155,4 +155,3 @@ while (true) {
     } // end if data
     sleep(1);
 } // end while
-?>
