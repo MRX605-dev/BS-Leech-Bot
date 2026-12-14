@@ -9,6 +9,7 @@ $last_update_id = 0;
 
 echo "Bot started and polling...\n";
 
+
 // Delete any existing webhook to allow polling
 file_get_contents($api . "deleteWebhook");
 
