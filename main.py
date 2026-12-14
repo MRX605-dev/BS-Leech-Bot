@@ -131,6 +131,9 @@ async def handle_links(client, message):
                 
                 # Fetch message
                 try:
+                    # Warm up the cache
+                    await client.get_chat(chat_id)
+                    
                     msg = await client.get_messages(chat_id, message_id)
                     await msg.forward("me")
                     
