@@ -3,7 +3,7 @@ import os
 import asyncio
 import logging
 from dotenv import load_dotenv
-from pyrogram import Client, filters
+from pyrogram import Client, filters, enums
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from pyrogram.errors import FloodWait
 
@@ -45,9 +45,9 @@ except ValueError:
 # Initialize Client
 session_string = os.environ.get("SESSION_STRING")
 if session_string:
-    app = Client("my_account", api_id=api_id, api_hash=api_hash, session_string=session_string, parse_mode="html")
+    app = Client("my_account", api_id=api_id, api_hash=api_hash, session_string=session_string, parse_mode=enums.ParseMode.HTML)
 else:
-    app = Client("my_account", api_id=api_id, api_hash=api_hash, parse_mode="html")
+    app = Client("my_account", api_id=api_id, api_hash=api_hash, parse_mode=enums.ParseMode.HTML)
 
 async def is_member(user_id):
     conn = sqlite3.connect(DB_NAME)
