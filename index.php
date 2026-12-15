@@ -24,6 +24,11 @@ function editMessage($chat_id, $msg_id, $text, $buttons = null){
     file_get_contents($api."editMessageText?".http_build_query($data));
 }
 
+function deleteMessage($chat_id, $message_id) {
+    global $api;
+    file_get_contents($api."deleteMessage?chat_id=$chat_id&message_id=$message_id");
+}
+
 function saveUser($user_id) {
     $file = "users.txt";
     $users = file_exists($file) ? file($file, FILE_IGNORE_NEW_LINES) : [];
@@ -56,6 +61,24 @@ while (true) {
             $text = $message["text"] ?? null;
             $user_id = $message["from"]["id"] ?? ($callback["from"]["id"] ?? null);
             $user_name = $message["from"]["first_name"] ?? ($callback["from"]["first_name"] ?? "User");
+            $chat_title = $message["chat"]["title"] ?? "Group";
+
+            // ---- Group Management ----
+            if (isset($message["new_chat_members"])) {
+                foreach($message["new_chat_members"] as $member) {
+                    $name = $member["first_name"];
+                    // Send DM to the new member
+                    sendMessage($member["id"], "✨ Welcome <b>$name</b> to <b>$chat_title</b>!");
+                }
+                deleteMessage($chat_id, $message["message_id"]);
+            }
+            
+            if (isset($message["left_chat_member"])) {
+                $name = $message["left_chat_member"]["first_name"];
+                // Send DM to the person who left
+                sendMessage($message["left_chat_member"]["id"], "👋 Goodbye <b>$name</b>, we will miss you from <b>$chat_title</b>!");
+                deleteMessage($chat_id, $message["message_id"]);
+            }
 
             // ---- Start Command ----
             if ($text == "/start") {
