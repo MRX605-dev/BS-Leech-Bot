@@ -7,6 +7,7 @@ $api = "https://api.telegram.org/bot$token/";
 
 $last_update_id = 0;
 
+
 // ---- Functions ----
 function sendMessage($chat_id, $text, $buttons = null) {
     global $api;
